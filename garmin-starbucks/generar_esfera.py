@@ -47,7 +47,7 @@ def rotated_text(img, text, font, color, r, ang):
     img.alpha_composite(rot, (int(x - rot.width / 2), int(y - rot.height / 2)))
 
 
-def draw_dial(with_hands=False):
+def draw_dial(with_hands=False, with_date=True):
     img = Image.new("RGBA", (W, W), (0, 0, 0, 255))
     d = ImageDraw.Draw(img)
 
@@ -128,7 +128,8 @@ def draw_dial(with_hands=False):
                         radius=SS * 6, fill=ACERO)
     d.rounded_rectangle([fx - bw / 2, fy - bh / 2, fx + bw / 2, fy + bh / 2], radius=SS * 4, fill=(248, 248, 244))
     date_font = ImageFont.truetype(FONT_BOLD, int(W * 0.055))
-    d.text((fx, fy), "6", font=date_font, fill=(10, 10, 10), anchor="mm")
+    if with_date:
+        d.text((fx, fy), "6", font=date_font, fill=(10, 10, 10), anchor="mm")
 
     # textos de la esfera (genéricos, sin marcas)
     t1 = ImageFont.truetype(FONT_SERIF, int(W * 0.040))
@@ -196,4 +197,10 @@ if __name__ == "__main__":
     out = os.path.dirname(os.path.abspath(__file__))
     draw_dial(False).convert("RGB").save(os.path.join(out, "fondo_starbucks.png"))
     draw_dial(True).convert("RGB").save(os.path.join(out, "preview_starbucks.png"))
+    # Recursos para la esfera Connect IQ (fecha y agujas se dibujan en el reloj)
+    res = os.path.join(out, "watchface", "resources", "drawables")
+    os.makedirs(res, exist_ok=True)
+    draw_dial(False, with_date=False).convert("RGB").save(os.path.join(res, "background.png"))
+    icon = draw_dial(True).convert("RGB").resize((70, 70), Image.LANCZOS)
+    icon.save(os.path.join(res, "launcher_icon.png"))
     print("listo")
